@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doclab — Medical Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+<style>
+/* ══════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════ */
+:root {
+  --teal-900: #003d3b;
+  --teal-800: #00524f;
+  --teal-600: #007a74;
+  --teal-500: #00a39a;
+  --teal-400: #00c2b8;
+  --teal-100: #d0f5f3;
+  --teal-50:  #f0fffe;
+  --slate-900: #0d1117;
+  --slate-700: #1e2938;
+  --slate-500: #3f5068;
+  --slate-300: #8fa4b8;
+  --slate-100: #e8eef4;
+  --white: #ffffff;
+  --cream: #fafcfc;
+  --red-500: #e63946;
+  --amber-500: #f4a261;
+  --green-500: #2a9d8f;
+
+  --ff-display: 'Syne', sans-serif;
+  --ff-body: 'DM Sans', sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+
+  --shadow-card: 0 2px 16px rgba(0,60,58,0.08);
+  --shadow-float: 0 8px 40px rgba(0,60,58,0.16);
+  --shadow-glow: 0 0 40px rgba(0,163,154,0.25);
+
+  --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+  --transition-bounce: 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+/* ══════════════════════════════════════
+   RESET & BASE
+══════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 10px; scroll-behavior: smooth; }
+body {
+  font-family: var(--ff-body);
+  font-size: 1.6rem;
+  color: var(--slate-700);
+  background: var(--cream);
+  overflow-x: hidden;
+}
+body.no-scroll { overflow: hidden; }
+a { text-decoration: none; color: inherit; }
+img { display: block; max-width: 100%; }
+ul { list-style: none; }
+button { cursor: pointer; font-family: var(--ff-body); border: none; background: none; }
+input, select, textarea { font-family: var(--ff-body); outline: none; }
+
+/* ══════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════ */
+.container { max-width: 1240px; margin-inline: auto; padding-inline: 24px; }
+
+/* ══════════════════════════════════════
+   PAGE SYSTEM (SPA)
+══════════════════════════════════════ */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ══════════════════════════════════════
+   PRELOADER
+══════════════════════════════════════ */
+#preloader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--teal-800);
+  display: grid; place-items: center;
+  transition: opacity 0.5s ease;
+}
+#preloader.done { opacity: 0; pointer-events: none; }
+.preloader-inner { text-align: center; }
+.preloader-ring {
+  width: 60px; height: 60px;
+  border: 4px solid rgba(255,255,255,0.2);
+  border-top-color: var(--white);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+  margin: 0 auto 16px;
+}
+.preloader-text {
+  color: var(--white); font-family: var(--ff-display);
+  font-size: 2.2rem; font-weight: 700; letter-spacing: 0.1em;
+  opacity: 0.8;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ══════════════════════════════════════
+   HEADER / NAV
+══════════════════════════════════════ */
+.site-header {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 16px 0;
+  transition: background var(--transition), box-shadow var(--transition);
+}
+.site-header.scrolled {
+  background: var(--teal-900);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+}
+.header-inner {
+  display: flex; align-items: center; gap: 32px;
+}
+.logo-mark {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--ff-display); font-weight: 800;
+  font-size: 2.2rem; color: var(--white);
+  letter-spacing: -0.02em;
+}
+.logo-icon {
+  width: 38px; height: 38px;
+  background: var(--teal-400);
+  border-radius: 10px;
+  display: grid; place-items: center;
+  font-size: 2rem; color: var(--teal-900);
+}
+.nav-links {
+  display: flex; align-items: center; gap: 4px;
+  margin-left: auto;
+}
+.nav-link {
+  color: rgba(255,255,255,0.75);
+  font-size: 1.5rem; font-weight: 500;
+  padding: 8px 16px; border-radius: var(--radius-full);
+  transition: var(--transition);
+  position: relative;
+}
+.nav-link:hover, .nav-link.active {
+  color: var(--white);
+  background: rgba(255,255,255,0.12);
+}
+.btn-appt {
+  margin-left: 8px;
+  background: var(--teal-400);
+  color: var(--teal-900);
+  font-weight: 700; font-size: 1.4rem;
+  padding: 10px 22px; border-radius: var(--radius-full);
+  transition: var(--transition);
+}
+.btn-appt:hover {
+  background: var(--white);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-glow);
+}
+.mobile-toggle {
+  display: none; color: var(--white); font-size: 2.8rem; margin-left: auto;
+}
+/* Mobile nav */
+.mobile-nav {
+  display: none; position: fixed; inset: 0; z-index: 99;
+  background: var(--teal-900);
+  flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+}
+.mobile-nav.open { display: flex; }
+.mobile-nav .nav-link { font-size: 2.4rem; padding: 12px 32px; }
+.mobile-nav .btn-appt { font-size: 1.8rem; padding: 14px 36px; margin-top: 16px; }
+
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+  .mobile-toggle { display: block; }
+}
+
+/* ══════════════════════════════════════
+   HERO
+══════════════════════════════════════ */
+.hero {
+  min-height: 100vh;
+  background: linear-gradient(135deg, var(--teal-900) 0%, var(--teal-800) 50%, var(--teal-600) 100%);
+  display: grid; align-items: center;
+  position: relative; overflow: hidden;
+  padding-top: 80px;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 60% at 80% 40%, rgba(0,194,184,0.15) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 20% 80%, rgba(0,163,154,0.1) 0%, transparent 60%);
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px; align-items: center;
+  padding-block: 100px;
+  position: relative; z-index: 1;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: rgba(0,194,184,0.15);
+  border: 1px solid rgba(0,194,184,0.3);
+  color: var(--teal-400);
+  font-size: 1.3rem; font-weight: 600;
+  padding: 6px 16px; border-radius: var(--radius-full);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  margin-bottom: 24px;
+}
+.hero-eyebrow span { width: 6px; height: 6px; border-radius: 50%; background: var(--teal-400); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+.hero-title {
+  font-family: var(--ff-display);
+  font-size: clamp(4rem, 5.5vw, 6.4rem);
+  font-weight: 800;
+  color: var(--white);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 24px;
+}
+.hero-title em { color: var(--teal-400); font-style: normal; }
+.hero-desc {
+  color: rgba(255,255,255,0.65);
+  font-size: 1.8rem;
+  line-height: 1.7;
+  max-width: 480px;
+  margin-bottom: 40px;
+}
+.hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+.btn-primary {
+  background: var(--teal-400);
+  color: var(--teal-900);
+  font-weight: 700; font-size: 1.6rem;
+  padding: 16px 32px; border-radius: var(--radius-full);
+  transition: var(--transition);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-primary:hover {
+  background: var(--white);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow);
+}
+.btn-outline {
+  border: 2px solid rgba(255,255,255,0.3);
+  color: var(--white); font-weight: 600; font-size: 1.6rem;
+  padding: 14px 32px; border-radius: var(--radius-full);
+  transition: var(--transition);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,0.1); }
+.hero-stats {
+  display: flex; gap: 40px; margin-top: 56px; flex-wrap: wrap;
+}
+.stat-item { }
+.stat-number {
+  font-family: var(--ff-display);
+  font-size: 3.6rem; font-weight: 800;
+  color: var(--white); line-height: 1;
+}
+.stat-label { font-size: 1.3rem; color: rgba(255,255,255,0.5); margin-top: 4px; }
+.hero-visual {
+  position: relative;
+}
+.hero-card-float {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-float);
+}
+.hero-card-float .card-header {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
+}
+.doctor-avatar {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--teal-400), var(--teal-600));
+  display: grid; place-items: center;
+  color: var(--white); font-size: 2.4rem;
+}
+.card-meta h3 { font-family: var(--ff-display); font-size: 1.8rem; font-weight: 700; color: var(--slate-900); }
+.card-meta p { font-size: 1.3rem; color: var(--teal-500); }
+.availability-slots {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.slot {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  background: var(--teal-50);
+  font-size: 1.4rem;
+}
+.slot-time { color: var(--slate-700); font-weight: 500; }
+.slot-badge {
+  font-size: 1.1rem; font-weight: 700; padding: 3px 10px;
+  border-radius: var(--radius-full);
+}
+.slot-badge.open { background: rgba(42,157,143,0.12); color: var(--green-500); }
+.slot-badge.full { background: rgba(230,57,70,0.1); color: var(--red-500); }
+.floating-pill {
+  position: absolute;
+  background: var(--white);
+  border-radius: var(--radius-full);
+  padding: 10px 18px;
+  box-shadow: var(--shadow-float);
+  display: flex; align-items: center; gap: 8px;
+  font-size: 1.3rem; font-weight: 600;
+  color: var(--slate-700);
+  animation: float 3s ease-in-out infinite;
+}
+.floating-pill ion-icon { color: var(--teal-500); font-size: 1.8rem; }
+.pill-1 { top: -20px; right: -20px; animation-delay: 0s; }
+.pill-2 { bottom: -16px; left: -24px; animation-delay: 1.5s; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; padding-block: 80px 60px; gap: 40px; }
+  .hero-visual { display: none; }
+}
+
+/* ══════════════════════════════════════
+   SECTION COMMONS
+══════════════════════════════════════ */
+.section { padding-block: 100px; }
+.section-eyebrow {
+  display: inline-flex; align-items: center; gap: 12px;
+  color: var(--teal-500);
+  font-size: 1.3rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  margin-bottom: 16px;
+}
+.section-eyebrow::before {
+  content: '';
+  width: 32px; height: 2px;
+  background: var(--teal-400);
+}
+.section-title {
+  font-family: var(--ff-display);
+  font-size: clamp(2.8rem, 4vw, 4.2rem);
+  font-weight: 800;
+  color: var(--slate-900);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  margin-bottom: 16px;
+}
+.section-title em { color: var(--teal-500); font-style: normal; }
+.section-desc { font-size: 1.7rem; color: var(--slate-500); line-height: 1.7; max-width: 560px; }
+.section-header { margin-bottom: 56px; }
+.section-header.center { text-align: center; }
+.section-header.center .section-eyebrow { margin-inline: auto; }
+.section-header.center .section-desc { margin-inline: auto; }
+
+/* ══════════════════════════════════════
+   SERVICES
+══════════════════════════════════════ */
+.services-bg { background: var(--cream); }
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+}
+.service-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 32px 28px;
+  border: 1px solid var(--slate-100);
+  transition: var(--transition);
+  cursor: pointer;
+  position: relative; overflow: hidden;
+}
+.service-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: var(--teal-400);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: var(--transition);
+}
+.service-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-float); border-color: var(--teal-100); }
+.service-card:hover::before { transform: scaleY(1); }
+.service-icon {
+  width: 56px; height: 56px;
+  background: var(--teal-50);
+  border-radius: var(--radius-md);
+  display: grid; place-items: center;
+  font-size: 2.6rem; color: var(--teal-500);
+  margin-bottom: 20px;
+}
+.service-name {
+  font-family: var(--ff-display);
+  font-size: 1.9rem; font-weight: 700;
+  color: var(--slate-900); margin-bottom: 10px;
+}
+.service-desc { font-size: 1.45rem; color: var(--slate-500); line-height: 1.6; margin-bottom: 20px; }
+.service-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--teal-500); font-size: 1.4rem; font-weight: 600;
+  transition: var(--transition);
+}
+.service-link:hover { gap: 10px; }
+
+/* ══════════════════════════════════════
+   DOCTORS
+══════════════════════════════════════ */
+.doctors-bg { background: linear-gradient(180deg, var(--teal-900) 0%, var(--teal-800) 100%); }
+.doctors-bg .section-title { color: var(--white); }
+.doctors-bg .section-desc { color: rgba(255,255,255,0.6); }
+.doctors-bg .section-eyebrow { color: var(--teal-400); }
+.doctors-search {
+  display: flex; gap: 12px; margin-bottom: 48px; flex-wrap: wrap;
+}
+.search-box {
+  flex: 1; min-width: 240px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: var(--radius-full);
+  padding: 12px 20px;
+  color: var(--white); font-size: 1.5rem;
+  display: flex; align-items: center; gap: 10px;
+}
+.search-box input { flex: 1; background: none; color: var(--white); font-size: 1.5rem; }
+.search-box input::placeholder { color: rgba(255,255,255,0.4); }
+.search-box ion-icon { color: rgba(255,255,255,0.4); font-size: 2rem; }
+.filter-btn {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: var(--radius-full);
+  padding: 12px 20px;
+  color: rgba(255,255,255,0.7); font-size: 1.4rem;
+  transition: var(--transition);
+}
+.filter-btn.active, .filter-btn:hover { background: var(--teal-400); border-color: var(--teal-400); color: var(--teal-900); font-weight: 700; }
+.doctors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+.doctor-card {
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  transition: var(--transition);
+}
+.doctor-card:hover { background: rgba(255,255,255,0.1); transform: translateY(-4px); box-shadow: 0 12px 48px rgba(0,0,0,0.3); }
+.doctor-card-header { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 20px; }
+.doc-avatar {
+  width: 64px; height: 64px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--teal-400), var(--teal-600));
+  display: grid; place-items: center;
+  font-family: var(--ff-display);
+  font-size: 2.4rem; font-weight: 800;
+  color: var(--white); flex-shrink: 0;
+}
+.doc-info h3 { font-family: var(--ff-display); font-size: 1.8rem; font-weight: 700; color: var(--white); line-height: 1.2; }
+.doc-info .specialty { font-size: 1.3rem; color: var(--teal-400); margin-top: 4px; }
+.doc-rating { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+.doc-rating .stars { color: var(--amber-500); font-size: 1.4rem; }
+.doc-rating span { color: rgba(255,255,255,0.5); font-size: 1.2rem; }
+.doc-details { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.doc-detail-row { display: flex; align-items: center; gap: 8px; font-size: 1.35rem; color: rgba(255,255,255,0.6); }
+.doc-detail-row ion-icon { color: var(--teal-400); font-size: 1.6rem; }
+.doc-action {
+  width: 100%;
+  background: var(--teal-400);
+  color: var(--teal-900);
+  font-weight: 700; font-size: 1.4rem;
+  padding: 12px; border-radius: var(--radius-md);
+  transition: var(--transition);
+  text-align: center;
+}
+.doc-action:hover { background: var(--white); }
+
+/* ══════════════════════════════════════
+   APPOINTMENT FORM
+══════════════════════════════════════ */
+.appt-bg { background: var(--cream); }
+.appt-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 80px; align-items: start; }
+.appt-sidebar {}
+.appt-sidebar-title { font-family: var(--ff-display); font-size: 2rem; font-weight: 700; color: var(--slate-900); margin-bottom: 24px; }
+.info-items { display: flex; flex-direction: column; gap: 20px; }
+.info-item { display: flex; gap: 16px; align-items: flex-start; }
+.info-icon {
+  width: 44px; height: 44px; border-radius: var(--radius-md);
+  background: var(--teal-50);
+  display: grid; place-items: center;
+  font-size: 2rem; color: var(--teal-500); flex-shrink: 0;
+}
+.info-text h4 { font-size: 1.5rem; font-weight: 700; color: var(--slate-900); margin-bottom: 4px; }
+.info-text p { font-size: 1.4rem; color: var(--slate-500); line-height: 1.5; }
+.appt-form-wrap {
+  background: var(--white);
+  border-radius: var(--radius-xl);
+  padding: 40px;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--slate-100);
+}
+.form-title { font-family: var(--ff-display); font-size: 2.6rem; font-weight: 800; color: var(--slate-900); margin-bottom: 8px; }
+.form-sub { font-size: 1.5rem; color: var(--slate-500); margin-bottom: 32px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.form-grid .full { grid-column: 1/-1; }
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field label { font-size: 1.3rem; font-weight: 700; color: var(--slate-700); text-transform: uppercase; letter-spacing: 0.06em; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 13px 16px;
+  border: 1.5px solid var(--slate-100);
+  border-radius: var(--radius-sm);
+  font-size: 1.5rem; color: var(--slate-900);
+  background: var(--cream);
+  transition: border-color var(--transition);
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--teal-400);
+  background: var(--white);
+}
+.field textarea { resize: vertical; min-height: 100px; }
+.btn-submit {
+  width: 100%; margin-top: 8px;
+  background: var(--teal-500);
+  color: var(--white);
+  font-weight: 700; font-size: 1.6rem;
+  padding: 16px; border-radius: var(--radius-md);
+  transition: var(--transition);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-submit:hover { background: var(--teal-900); transform: translateY(-2px); box-shadow: var(--shadow-glow); }
+.form-status {
+  text-align: center; font-size: 1.4rem; font-weight: 600;
+  margin-top: 12px; min-height: 22px;
+}
+.form-status.success { color: var(--green-500); }
+.form-status.error { color: var(--red-500); }
+@media (max-width: 900px) { .appt-layout { grid-template-columns: 1fr; gap: 40px; } }
+
+/* ══════════════════════════════════════
+   BLOG
+══════════════════════════════════════ */
+.blog-bg { background: var(--white); }
+.blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 28px; }
+.blog-card {
+  background: var(--cream);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--slate-100);
+  transition: var(--transition);
+}
+.blog-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-float); }
+.blog-img {
+  height: 180px;
+  background: linear-gradient(135deg, var(--teal-800), var(--teal-500));
+  display: grid; place-items: center;
+  font-size: 5rem; color: rgba(255,255,255,0.4);
+  position: relative; overflow: hidden;
+}
+.blog-img-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,61,59,0.7), transparent);
+}
+.blog-cat {
+  position: absolute; top: 16px; left: 16px;
+  background: var(--teal-400);
+  color: var(--teal-900);
+  font-size: 1.2rem; font-weight: 700;
+  padding: 4px 12px; border-radius: var(--radius-full);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.blog-body { padding: 24px; }
+.blog-date { font-size: 1.2rem; color: var(--slate-300); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+.blog-title {
+  font-family: var(--ff-display); font-size: 1.8rem; font-weight: 700;
+  color: var(--slate-900); line-height: 1.3; margin-bottom: 12px;
+  transition: var(--transition);
+}
+.blog-card:hover .blog-title { color: var(--teal-600); }
+.blog-excerpt { font-size: 1.4rem; color: var(--slate-500); line-height: 1.6; margin-bottom: 20px; }
+.blog-read { display: inline-flex; align-items: center; gap: 6px; color: var(--teal-500); font-size: 1.4rem; font-weight: 600; transition: var(--transition); }
+.blog-read:hover { gap: 10px; }
+
+/* ══════════════════════════════════════
+   CONTACT
+══════════════════════════════════════ */
+.contact-bg { background: var(--cream); }
+.contact-layout { display: grid; grid-template-columns: 1fr 1.4fr; gap: 80px; align-items: start; }
+.contact-info-cards { display: flex; flex-direction: column; gap: 20px; }
+.contact-card {
+  background: var(--white); border-radius: var(--radius-md); padding: 24px;
+  border: 1px solid var(--slate-100);
+  display: flex; gap: 16px; align-items: flex-start;
+}
+.contact-card-icon {
+  width: 48px; height: 48px; border-radius: var(--radius-md);
+  background: var(--teal-50);
+  display: grid; place-items: center;
+  font-size: 2.2rem; color: var(--teal-500); flex-shrink: 0;
+}
+.contact-card-text h4 { font-family: var(--ff-display); font-size: 1.7rem; font-weight: 700; color: var(--slate-900); margin-bottom: 6px; }
+.contact-card-text p { font-size: 1.4rem; color: var(--slate-500); line-height: 1.6; }
+@media (max-width: 900px) { .contact-layout { grid-template-columns: 1fr; gap: 40px; } }
+
+/* ══════════════════════════════════════
+   DASHBOARD (Admin)
+══════════════════════════════════════ */
+.dashboard-bg { background: var(--cream); padding-top: 100px; }
+.dashboard-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 40px; }
+.dashboard-title { font-family: var(--ff-display); font-size: 3.2rem; font-weight: 800; color: var(--slate-900); }
+.dashboard-title span { color: var(--teal-500); }
+.stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; margin-bottom: 40px; }
+.stat-card {
+  background: var(--white); border-radius: var(--radius-md); padding: 24px;
+  border: 1px solid var(--slate-100);
+}
+.stat-card-label { font-size: 1.3rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--slate-300); margin-bottom: 8px; }
+.stat-card-num { font-family: var(--ff-display); font-size: 3.6rem; font-weight: 800; color: var(--slate-900); line-height: 1; }
+.stat-card-sub { font-size: 1.3rem; color: var(--teal-500); margin-top: 6px; font-weight: 600; }
+.data-table-wrap {
+  background: var(--white); border-radius: var(--radius-lg); overflow: hidden;
+  border: 1px solid var(--slate-100); margin-bottom: 40px;
+}
+.table-header {
+  padding: 20px 24px; border-bottom: 1px solid var(--slate-100);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.table-header h3 { font-family: var(--ff-display); font-size: 1.8rem; font-weight: 700; color: var(--slate-900); }
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  padding: 12px 20px; text-align: left;
+  font-size: 1.2rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--slate-300);
+  background: var(--slate-100);
+}
+.data-table td { padding: 14px 20px; border-bottom: 1px solid var(--slate-100); font-size: 1.4rem; color: var(--slate-700); }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--teal-50); }
+.status-badge {
+  display: inline-block;
+  font-size: 1.2rem; font-weight: 700;
+  padding: 4px 12px; border-radius: var(--radius-full);
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.status-badge.pending { background: rgba(244,162,97,0.15); color: var(--amber-500); }
+.status-badge.confirmed { background: rgba(42,157,143,0.12); color: var(--green-500); }
+.status-badge.cancelled { background: rgba(230,57,70,0.1); color: var(--red-500); }
+.action-btn {
+  padding: 6px 12px; border-radius: 6px;
+  font-size: 1.2rem; font-weight: 600;
+  transition: var(--transition);
+  margin-right: 6px;
+}
+.action-btn.confirm { background: rgba(42,157,143,0.12); color: var(--green-500); }
+.action-btn.confirm:hover { background: var(--green-500); color: var(--white); }
+.action-btn.cancel { background: rgba(230,57,70,0.1); color: var(--red-500); }
+.action-btn.cancel:hover { background: var(--red-500); color: var(--white); }
+.action-btn.delete { background: var(--slate-100); color: var(--slate-500); }
+.action-btn.delete:hover { background: var(--red-500); color: var(--white); }
+
+/* ══════════════════════════════════════
+   FOOTER
+══════════════════════════════════════ */
+.site-footer {
+  background: var(--teal-900);
+  color: rgba(255,255,255,0.6);
+  padding-block: 60px 30px;
+}
+.footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 50px; }
+.footer-brand .logo-mark { margin-bottom: 16px; }
+.footer-brand p { font-size: 1.4rem; line-height: 1.7; max-width: 260px; }
+.footer-col h4 { font-family: var(--ff-display); font-size: 1.5rem; font-weight: 700; color: var(--white); margin-bottom: 20px; }
+.footer-links { display: flex; flex-direction: column; gap: 10px; }
+.footer-links a { font-size: 1.4rem; color: rgba(255,255,255,0.5); transition: var(--transition); }
+.footer-links a:hover { color: var(--teal-400); }
+.footer-divider { height: 1px; background: rgba(255,255,255,0.1); margin-bottom: 28px; }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.footer-bottom p { font-size: 1.3rem; }
+.footer-social { display: flex; gap: 12px; }
+.social-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  display: grid; place-items: center;
+  font-size: 1.6rem; color: rgba(255,255,255,0.5);
+  transition: var(--transition);
+}
+.social-btn:hover { background: var(--teal-400); color: var(--teal-900); }
+@media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr; } }
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+.toast-container {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+  z-index: 9000; display: flex; flex-direction: column; gap: 10px; align-items: center;
+}
+.toast {
+  background: var(--slate-900); color: var(--white);
+  padding: 14px 24px; border-radius: var(--radius-full);
+  font-size: 1.4rem; font-weight: 600;
+  box-shadow: var(--shadow-float);
+  display: flex; align-items: center; gap: 10px;
+  animation: toastIn 0.3s var(--transition-bounce) forwards;
+  max-width: 90vw;
+}
+.toast.success { background: var(--teal-800); border: 1px solid var(--teal-400); }
+.toast.error { background: #3d0a0a; border: 1px solid var(--red-500); }
+.toast ion-icon { font-size: 1.8rem; }
+.toast.success ion-icon { color: var(--teal-400); }
+.toast.error ion-icon { color: var(--red-500); }
+@keyframes toastIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+/* ══════════════════════════════════════
+   AI CHATBOT
+══════════════════════════════════════ */
+#chat-fab {
+  position: fixed; bottom: 32px; right: 32px; z-index: 8000;
+  width: 62px; height: 62px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--teal-500), var(--teal-900));
+  color: var(--white); font-size: 2.8rem;
+  display: grid; place-items: center;
+  box-shadow: 0 4px 24px rgba(0,163,154,0.5);
+  transition: var(--transition-bounce);
+  border: 2px solid rgba(255,255,255,0.2);
+}
+#chat-fab:hover { transform: scale(1.1); box-shadow: 0 8px 36px rgba(0,163,154,0.6); }
+.chat-badge {
+  position: absolute; top: -4px; right: -4px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--red-500); border: 3px solid var(--cream);
+  display: grid; place-items: center;
+  font-size: 1rem; font-weight: 800; color: var(--white);
+}
+#chat-window {
+  position: fixed; bottom: 110px; right: 32px; z-index: 7999;
+  width: 400px; max-height: 580px;
+  background: var(--white);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 12px 60px rgba(0,30,30,0.2);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transform: scale(0.85) translateY(20px);
+  transform-origin: bottom right;
+  opacity: 0; pointer-events: none;
+  transition: transform 0.3s var(--transition-bounce), opacity 0.2s ease;
+  border: 1px solid var(--teal-100);
+}
+#chat-window.open { transform: scale(1) translateY(0); opacity: 1; pointer-events: all; }
+.chat-header {
+  background: linear-gradient(135deg, var(--teal-900), var(--teal-700));
+  padding: 18px 20px;
+  display: flex; align-items: center; gap: 14px;
+}
+.chat-avatar-wrap {
+  position: relative;
+}
+.chat-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  display: grid; place-items: center;
+  font-size: 2.2rem; color: var(--white);
+}
+.chat-online {
+  position: absolute; bottom: 1px; right: 1px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #4ade80; border: 2px solid var(--teal-900);
+}
+.chat-header-info h3 { font-family: var(--ff-display); font-size: 1.6rem; font-weight: 700; color: var(--white); }
+.chat-header-info p { font-size: 1.2rem; color: rgba(255,255,255,0.6); }
+#chat-close { margin-left: auto; color: rgba(255,255,255,0.6); font-size: 2.2rem; transition: var(--transition); }
+#chat-close:hover { color: var(--white); }
+.chat-tabs {
+  display: flex; border-bottom: 1px solid var(--slate-100);
+  background: var(--teal-50);
+}
+.chat-tab {
+  flex: 1; padding: 12px; font-size: 1.3rem; font-weight: 600;
+  color: var(--slate-500); transition: var(--transition);
+  border-bottom: 2px solid transparent;
+}
+.chat-tab.active { color: var(--teal-600); border-bottom-color: var(--teal-400); background: var(--white); }
+.chat-panel { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+.chat-panel.active { display: flex; }
+.chat-messages {
+  flex: 1; overflow-y: auto; padding: 16px;
+  display: flex; flex-direction: column; gap: 14px;
+  background: hsl(187,30%,97%);
+}
+.chat-messages::-webkit-scrollbar { width: 4px; }
+.chat-messages::-webkit-scrollbar-thumb { background: var(--teal-100); border-radius: 4px; }
+.msg-row { display: flex; gap: 10px; align-items: flex-end; }
+.msg-row.user { flex-direction: row-reverse; }
+.msg-icon {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center; font-size: 1.4rem;
+}
+.msg-row.bot .msg-icon { background: var(--teal-500); color: var(--white); }
+.msg-row.user .msg-icon { background: var(--slate-300); color: var(--white); }
+.msg-bubble {
+  max-width: 75%; padding: 11px 15px;
+  border-radius: 16px; font-size: 1.4rem; line-height: 1.6;
+  word-break: break-word; white-space: pre-wrap;
+}
+.msg-row.bot .msg-bubble {
+  background: var(--white); color: var(--slate-800);
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.msg-row.user .msg-bubble {
+  background: linear-gradient(135deg, var(--teal-500), var(--teal-700));
+  color: var(--white); border-bottom-right-radius: 4px;
+}
+.typing-dots {
+  display: flex; gap: 4px; padding: 12px 15px;
+  background: var(--white); border-radius: 16px; border-bottom-left-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  width: fit-content;
+}
+.typing-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--teal-400);
+  animation: typeBounce 1.2s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typeBounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-7px)} }
+.quick-chips { padding: 10px 16px 0; display: flex; flex-wrap: wrap; gap: 7px; background: hsl(187,30%,97%); }
+.chip {
+  background: var(--white); color: var(--teal-600);
+  border: 1.5px solid var(--teal-100);
+  border-radius: var(--radius-full);
+  padding: 6px 14px; font-size: 1.25rem; font-weight: 600;
+  cursor: pointer; transition: var(--transition);
+}
+.chip:hover { background: var(--teal-400); color: var(--teal-900); border-color: var(--teal-400); }
+.chat-input-bar {
+  padding: 12px 16px; border-top: 1px solid var(--slate-100);
+  display: flex; gap: 10px; align-items: flex-end; background: var(--white);
+}
+#chat-input {
+  flex: 1; resize: none; border: 1.5px solid var(--slate-100);
+  border-radius: 12px; padding: 10px 14px;
+  font-size: 1.4rem; max-height: 100px; line-height: 1.4;
+  transition: border-color var(--transition);
+  background: var(--cream);
+}
+#chat-input:focus { border-color: var(--teal-400); background: var(--white); }
+#chat-send {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: var(--teal-500);
+  color: var(--white); font-size: 1.8rem;
+  display: grid; place-items: center;
+  transition: var(--transition-bounce); flex-shrink: 0;
+}
+#chat-send:hover { background: var(--teal-900); transform: scale(1.1); }
+#chat-send:disabled { opacity: 0.4; transform: none; cursor: not-allowed; }
+.chat-disclaimer {
+  text-align: center; font-size: 1.1rem; color: var(--slate-300);
+  padding: 8px 16px; background: var(--white);
+}
+
+/* Patients panel */
+.patients-panel { flex: 1; overflow-y: auto; }
+.patient-item {
+  padding: 14px 16px; border-bottom: 1px solid var(--slate-100);
+  cursor: pointer; transition: var(--transition);
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+.patient-item:hover { background: var(--teal-50); }
+.patient-item h4 { font-size: 1.4rem; font-weight: 700; color: var(--slate-900); }
+.patient-item p { font-size: 1.2rem; color: var(--slate-500); margin-top: 3px; }
+.pt-badge {
+  font-size: 1.1rem; padding: 3px 9px;
+  border-radius: var(--radius-full); font-weight: 700;
+}
+
+/* Anim reveals */
+.reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 480px) {
+  #chat-window { width: calc(100vw - 20px); right: 10px; bottom: 100px; }
+  #chat-fab { bottom: 20px; right: 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- PRELOADER -->
+<div id="preloader">
+  <div class="preloader-inner">
+    <div class="preloader-ring"></div>
+    <div class="preloader-text">DOCLAB</div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- HEADER -->
+<header class="site-header" id="siteHeader">
+  <div class="container">
+    <div class="header-inner">
+      <a class="logo-mark" href="#" onclick="navigate('home')">
+        <div class="logo-icon">⚕</div>
+        Doclab
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link active" data-page="home" onclick="navigate('home')">Home</a>
+        <a class="nav-link" data-page="doctors" onclick="navigate('doctors')">Doctors</a>
+        <a class="nav-link" data-page="services" onclick="navigate('services')">Services</a>
+        <a class="nav-link" data-page="blog" onclick="navigate('blog')">Blog</a>
+        <a class="nav-link" data-page="contact" onclick="navigate('contact')">Contact</a>
+        <a class="nav-link" data-page="dashboard" onclick="navigate('dashboard')">Dashboard</a>
+        <button class="btn-appt" onclick="navigate('appointment')">Book Appointment</button>
+      </nav>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="menu">
+        <ion-icon name="menu-outline"></ion-icon>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav" id="mobileNav">
+  <a class="nav-link" onclick="navigate('home');closeMobile()">Home</a>
+  <a class="nav-link" onclick="navigate('doctors');closeMobile()">Doctors</a>
+  <a class="nav-link" onclick="navigate('services');closeMobile()">Services</a>
+  <a class="nav-link" onclick="navigate('blog');closeMobile()">Blog</a>
+  <a class="nav-link" onclick="navigate('contact');closeMobile()">Contact</a>
+  <a class="nav-link" onclick="navigate('dashboard');closeMobile()">Dashboard</a>
+  <button class="btn-appt" onclick="navigate('appointment');closeMobile()">Book Appointment</button>
+</nav>
+
+<!-- ════════════════════════════════════
+     PAGE: HOME
+════════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <div class="hero-eyebrow"><span></span> Welcome to Doclab</div>
+          <h1 class="hero-title">Find Your <em>Nearest</em><br>Doctor Today.</h1>
+          <p class="hero-desc">Search doctors, clinics, and hospitals. Book appointments instantly with AI-powered guidance available 24/7.</p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="navigate('appointment')">
+              <ion-icon name="calendar-outline"></ion-icon> Book Appointment
+            </button>
+            <button class="btn-outline" onclick="navigate('doctors')">
+              <ion-icon name="people-outline"></ion-icon> Meet Doctors
+            </button>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-item"><div class="stat-number">50+</div><div class="stat-label">Specialists</div></div>
+            <div class="stat-item"><div class="stat-number">12k</div><div class="stat-label">Patients Served</div></div>
+            <div class="stat-item"><div class="stat-number">98%</div><div class="stat-label">Satisfaction Rate</div></div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-card-float">
+            <div class="card-header">
+              <div class="doctor-avatar"><ion-icon name="person-outline"></ion-icon></div>
+              <div class="card-meta">
+                <h3>Dr. Sarah Ahmed</h3>
+                <p>Psychiatry · Today's Slots</p>
+              </div>
+            </div>
+            <div class="availability-slots">
+              <div class="slot"><span class="slot-time">10:00 AM</span><span class="slot-badge open">Open</span></div>
+              <div class="slot"><span class="slot-time">11:30 AM</span><span class="slot-badge full">Full</span></div>
+              <div class="slot"><span class="slot-time">2:00 PM</span><span class="slot-badge open">Open</span></div>
+              <div class="slot"><span class="slot-time">3:30 PM</span><span class="slot-badge open">Open</span></div>
+            </div>
+          </div>
+          <div class="floating-pill pill-1"><ion-icon name="shield-checkmark-outline"></ion-icon>Board Certified</div>
+          <div class="floating-pill pill-2"><ion-icon name="star-outline"></ion-icon>4.9 Rating</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Strip -->
+  <section class="section services-bg">
+    <div class="container">
+      <div class="section-header center">
+        <p class="section-eyebrow">What We Offer</p>
+        <h2 class="section-title">Specialized <em>Medical</em> Services</h2>
+        <p class="section-desc">Comprehensive care across all major specialties — from mental health to orthopedics and beyond.</p>
+      </div>
+      <div class="services-grid" id="homeServicesGrid"></div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="section" style="background:var(--white)">
+    <div class="container">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center">
+        <div>
+          <p class="section-eyebrow">About Doclab</p>
+          <h2 class="section-title">Experienced &amp; <em>Caring</em> Team</h2>
+          <p style="font-size:1.65rem;color:var(--slate-500);line-height:1.8;margin-bottom:32px">
+            At Doclab we connect patients with trusted specialists, cutting-edge diagnostics, and compassionate care — all in one platform. Our AI-powered tools help you get answers faster.
+          </p>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;gap:14px;align-items:center"><div style="width:36px;height:36px;border-radius:8px;background:var(--teal-50);display:grid;place-items:center;color:var(--teal-500);font-size:1.8rem;flex-shrink:0"><ion-icon name="checkmark-circle-outline"></ion-icon></div><span style="font-size:1.5rem;color:var(--slate-700)">Board-certified specialists across 10+ disciplines</span></div>
+            <div style="display:flex;gap:14px;align-items:center"><div style="width:36px;height:36px;border-radius:8px;background:var(--teal-50);display:grid;place-items:center;color:var(--teal-500);font-size:1.8rem;flex-shrink:0"><ion-icon name="checkmark-circle-outline"></ion-icon></div><span style="font-size:1.5rem;color:var(--slate-700)">Same-day appointments, real-time availability</span></div>
+            <div style="display:flex;gap:14px;align-items:center"><div style="width:36px;height:36px;border-radius:8px;background:var(--teal-50);display:grid;place-items:center;color:var(--teal-500);font-size:1.8rem;flex-shrink:0"><ion-icon name="checkmark-circle-outline"></ion-icon></div><span style="font-size:1.5rem;color:var(--slate-700)">AI health assistant available 24/7</span></div>
+            <div style="display:flex;gap:14px;align-items:center"><div style="width:36px;height:36px;border-radius:8px;background:var(--teal-50);display:grid;place-items:center;color:var(--teal-500);font-size:1.8rem;flex-shrink:0"><ion-icon name="checkmark-circle-outline"></ion-icon></div><span style="font-size:1.5rem;color:var(--slate-700)">Secure, HIPAA-compliant patient records</span></div>
+          </div>
+        </div>
+        <div style="background:linear-gradient(135deg,var(--teal-800),var(--teal-600));border-radius:var(--radius-xl);padding:48px;text-align:center;color:var(--white)">
+          <div style="font-size:8rem;margin-bottom:20px">🏥</div>
+          <h3 style="font-family:var(--ff-display);font-size:2.8rem;font-weight:800;margin-bottom:12px">Your Health, Our Priority</h3>
+          <p style="opacity:0.7;font-size:1.6rem;line-height:1.7">We believe every patient deserves world-class care, accessible at any time, from anywhere.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Blog preview -->
+  <section class="section blog-bg">
+    <div class="container">
+      <div class="section-header center">
+        <p class="section-eyebrow">News &amp; Articles</p>
+        <h2 class="section-title">Latest <em>Health</em> Stories</h2>
+      </div>
+      <div class="blog-grid" id="homeBlogGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE: DOCTORS
+════════════════════════════════════ -->
+<div class="page" id="page-doctors">
+  <section class="section doctors-bg" style="padding-top:120px">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-eyebrow">Our Team</p>
+        <h2 class="section-title" style="color:var(--white)">Expert <em>Doctors</em></h2>
+        <p class="section-desc" style="color:rgba(255,255,255,0.6)">Search by specialty or name to find your ideal specialist.</p>
+      </div>
+      <div class="doctors-search">
+        <div class="search-box">
+          <ion-icon name="search-outline"></ion-icon>
+          <input id="doctorSearchInput" type="text" placeholder="Search by name or specialty…" oninput="filterDoctors()">
+        </div>
+        <button class="filter-btn active" data-filter="all" onclick="setFilter(this,'all')">All</button>
+        <button class="filter-btn" data-filter="Psychiatry" onclick="setFilter(this,'Psychiatry')">Psychiatry</button>
+        <button class="filter-btn" data-filter="Gynecology" onclick="setFilter(this,'Gynecology')">Gynecology</button>
+        <button class="filter-btn" data-filter="Orthopedics" onclick="setFilter(this,'Orthopedics')">Orthopedics</button>
+        <button class="filter-btn" data-filter="Pulmonology" onclick="setFilter(this,'Pulmonology')">Pulmonology</button>
+        <button class="filter-btn" data-filter="Pediatrics" onclick="setFilter(this,'Pediatrics')">Pediatrics</button>
+      </div>
+      <div class="doctors-grid" id="doctorsGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE: SERVICES
+════════════════════════════════════ -->
+<div class="page" id="page-services">
+  <section class="section" style="padding-top:120px;background:var(--cream)">
+    <div class="container">
+      <div class="section-header center">
+        <p class="section-eyebrow">What We Offer</p>
+        <h2 class="section-title">Our <em>Medical</em> Services</h2>
+        <p class="section-desc">Specialized care across all major disciplines, equipped with modern facilities and compassionate experts.</p>
+      </div>
+      <div class="services-grid" id="servicesGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE: BLOG
+════════════════════════════════════ -->
+<div class="page" id="page-blog">
+  <section class="section" style="padding-top:120px;background:var(--white)">
+    <div class="container">
+      <div class="section-header center">
+        <p class="section-eyebrow">News &amp; Articles</p>
+        <h2 class="section-title">Health <em>Blog</em></h2>
+        <p class="section-desc">Stay informed with the latest health tips, research, and wellness advice from our experts.</p>
+      </div>
+      <div class="blog-grid" id="blogGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE: APPOINTMENT
+════════════════════════════════════ -->
+<div class="page" id="page-appointment">
+  <section class="section appt-bg" style="padding-top:120px">
+    <div class="container">
+      <div class="appt-layout">
+        <div class="appt-sidebar">
+          <p class="section-eyebrow">Schedule a Visit</p>
+          <h2 class="section-title">Book an <em>Appointment</em></h2>
+          <p class="section-desc" style="margin-bottom:40px">Fill out the form to request a consultation. We'll confirm your slot within minutes.</p>
+          <div class="info-items">
+            <div class="info-item"><div class="info-icon"><ion-icon name="time-outline"></ion-icon></div><div class="info-text"><h4>Office Hours</h4><p>Mon–Fri: 8am–7pm<br>Sat: 9am–5pm<br>Emergency: 24/7</p></div></div>
+            <div class="info-item"><div class="info-icon"><ion-icon name="call-outline"></ion-icon></div><div class="info-text"><h4>Call Us</h4><p>+1 (002) 912-9102<br>+1 (000) 232-4394</p></div></div>
+            <div class="info-item"><div class="info-icon"><ion-icon name="location-outline"></ion-icon></div><div class="info-text"><h4>Find Us</h4><p>2416 Mapleview Drive<br>Tampa, FL 33634</p></div></div>
+            <div class="info-item"><div class="info-icon"><ion-icon name="chatbubbles-outline"></ion-icon></div><div class="info-text"><h4>AI Assistant</h4><p>Use the chat icon below to ask any health question anytime.</p></div></div>
+          </div>
+        </div>
+        <div class="appt-form-wrap">
+          <h3 class="form-title">Request Appointment</h3>
+          <p class="form-sub">All fields marked * are required.</p>
+          <form id="appointmentForm" novalidate>
+            <div class="form-grid">
+              <div class="field"><label>Full Name *</label><input id="af-name" type="text" placeholder="Your full name" required></div>
+              <div class="field"><label>Phone *</label><input id="af-phone" type="tel" placeholder="+1 555 555 5555" required></div>
+              <div class="field"><label>Email *</label><input id="af-email" type="email" placeholder="you@example.com" required></div>
+              <div class="field"><label>Age</label><input id="af-age" type="number" placeholder="Your age" min="1" max="120"></div>
+              <div class="field"><label>Specialty *</label>
+                <select id="af-specialty" required>
+                  <option value="">Select specialty</option>
+                  <option>Psychiatry</option><option>Gynecology</option>
+                  <option>Pediatrics</option><option>Orthopedics</option>
+                  <option>Pulmonology</option><option>Osteology</option>
+                  <option>General Medicine</option>
+                </select>
+              </div>
+              <div class="field"><label>Preferred Doctor</label>
+                <select id="af-doctor">
+                  <option value="">Any available</option>
+                  <option>Dr. Sarah Ahmed</option><option>Dr. Emily Davis</option>
+                  <option>Dr. Robert Lee</option><option>Dr. James Carter</option>
+                  <option>Dr. Priya Nair</option><option>Dr. John Doe</option>
+                </select>
+              </div>
+              <div class="field"><label>Date *</label><input id="af-date" type="date" required></div>
+              <div class="field"><label>Time *</label><input id="af-time" type="time" required></div>
+              <div class="field full"><label>Notes / Symptoms</label><textarea id="af-notes" placeholder="Describe your symptoms or reason for visit (optional)"></textarea></div>
+            </div>
+            <button type="submit" class="btn-submit"><ion-icon name="calendar-check-outline"></ion-icon> Request Appointment</button>
+            <div class="form-status" id="apptStatus"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE: CONTACT
+════════════════════════════════════ -->
+<div class="page" id="page-contact">
+  <section class="section contact-bg" style="padding-top:120px">
+    <div class="container">
+      <div class="section-header center" style="margin-bottom:60px">
+        <p class="section-eyebrow">Get In Touch</p>
+        <h2 class="section-title">Contact <em>Doclab</em></h2>
+      </div>
+      <div class="contact-layout">
+        <div class="contact-info-cards">
+          <div class="contact-card"><div class="contact-card-icon"><ion-icon name="location-outline"></ion-icon></div><div class="contact-card-text"><h4>Address</h4><p>2416 Mapleview Drive<br>Tampa, FL 33634</p></div></div>
+          <div class="contact-card"><div class="contact-card-icon"><ion-icon name="call-outline"></ion-icon></div><div class="contact-card-text"><h4>Phone</h4><p>+1 (002) 912-9102<br>+1 (000) 232-4394</p></div></div>
+          <div class="contact-card"><div class="contact-card-icon"><ion-icon name="mail-outline"></ion-icon></div><div class="contact-card-text"><h4>Email</h4><p>contact@doclab.com<br>info@doclab.com</p></div></div>
+          <div class="contact-card"><div class="contact-card-icon"><ion-icon name="time-outline"></ion-icon></div><div class="contact-card-text"><h4>Hours</h4><p>Mon–Fri: 8am–7pm<br>Sat: 9am–5pm</p></div></div>
+        </div>
+        <div class="appt-form-wrap">
+          <h3 class="form-title">Send a Message</h3>
+          <p class="form-sub">We respond within 24 hours.</p>
+          <form id="contactForm" novalidate>
+            <div class="form-grid">
+              <div class="field"><label>Full Name *</label><input id="cf-name" type="text" placeholder="Your name" required></div>
+              <div class="field"><label>Email *</label><input id="cf-email" type="email" placeholder="you@example.com" required></div>
+              <div class="field full"><label>Subject</label><input id="cf-subject" type="text" placeholder="How can we help?"></div>
+              <div class="field full"><label>Message *</label><textarea id="cf-message" placeholder="Write your message…" required style="min-height:140px"></textarea></div>
+            </div>
+            <button type="submit" class="btn-submit"><ion-icon name="send-outline"></ion-icon> Send Message</button>
+            <div class="form-status" id="contactStatus"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE: DASHBOARD
+════════════════════════════════════ -->
+<div class="page" id="page-dashboard">
+  <div class="dashboard-bg section" style="padding-top:120px">
+    <div class="container">
+      <div class="dashboard-header">
+        <div>
+          <h1 class="dashboard-title">Admin <span>Dashboard</span></h1>
+          <p style="color:var(--slate-500);font-size:1.5rem">Manage appointments, patients & doctors</p>
+        </div>
+        <button class="btn-primary" onclick="navigate('appointment')"><ion-icon name="add-outline"></ion-icon> New Appointment</button>
+      </div>
+      <div class="stats-row" id="dashStats"></div>
+
+      <!-- Appointments Table -->
+      <div class="data-table-wrap">
+        <div class="table-header">
+          <h3>Recent Appointments</h3>
+          <button onclick="refreshDashboard()" style="font-size:1.3rem;color:var(--teal-500);font-weight:600;display:flex;align-items:center;gap:6px"><ion-icon name="refresh-outline"></ion-icon> Refresh</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-table" id="apptTable">
+            <thead><tr><th>Patient</th><th>Doctor</th><th>Specialty</th><th>Date & Time</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="apptTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Patients Table -->
+      <div class="data-table-wrap">
+        <div class="table-header"><h3>All Patients</h3></div>
+        <div style="overflow-x:auto">
+          <table class="data-table" id="patientsTable">
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Age</th><th>Registered</th><th>Appointments</th></tr></thead>
+            <tbody id="patientsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     FOOTER
+════════════════════════════════════ -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo-mark"><div class="logo-icon">⚕</div>Doclab</div>
+        <p>Connecting patients with the best doctors and specialists. AI-powered healthcare at your fingertips.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <div class="footer-links">
+          <a onclick="navigate('services')">Psychiatry</a>
+          <a onclick="navigate('services')">Gynecology</a>
+          <a onclick="navigate('services')">Pulmonology</a>
+          <a onclick="navigate('services')">Orthopedics</a>
+          <a onclick="navigate('services')">Pediatrics</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <div class="footer-links">
+          <a onclick="navigate('home')">Home</a>
+          <a onclick="navigate('doctors')">Our Doctors</a>
+          <a onclick="navigate('blog')">Blog</a>
+          <a onclick="navigate('appointment')">Book Appointment</a>
+          <a onclick="navigate('contact')">Contact Us</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <div class="footer-links" style="gap:12px">
+          <span>2416 Mapleview Drive, Tampa FL</span>
+          <span>+1 (002) 912-9102</span>
+          <span>contact@doclab.com</span>
+          <span>Mon–Fri 8am–7pm</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-divider"></div>
+    <div class="footer-bottom">
+      <p>© 2024 Doclab Medical Center. All rights reserved.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="#"><ion-icon name="logo-twitter"></ion-icon></a>
+        <a class="social-btn" href="#"><ion-icon name="logo-facebook"></ion-icon></a>
+        <a class="social-btn" href="#"><ion-icon name="logo-instagram"></ion-icon></a>
+        <a class="social-btn" href="#"><ion-icon name="logo-linkedin"></ion-icon></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ════════════════════════════════════
+     AI CHATBOT
+════════════════════════════════════ -->
+<button id="chat-fab" aria-label="Open AI Health Assistant">
+  <ion-icon name="chatbubbles-outline"></ion-icon>
+  <span class="chat-badge" id="chatBadge">1</span>
+</button>
+
+<div id="chat-window" role="dialog" aria-label="AI Health Assistant">
+  <div class="chat-header">
+    <div class="chat-avatar-wrap">
+      <div class="chat-avatar"><ion-icon name="medkit-outline"></ion-icon></div>
+      <div class="chat-online"></div>
+    </div>
+    <div class="chat-header-info">
+      <h3>Doclab AI Assistant</h3>
+      <p>Ask about patients, doctors or health</p>
+    </div>
+    <button id="chat-close" aria-label="Close chat">✕</button>
+  </div>
+
+  <div class="chat-tabs">
+    <button class="chat-tab active" onclick="switchTab('ai')"><ion-icon name="sparkles-outline"></ion-icon> AI Chat</button>
+    <button class="chat-tab" onclick="switchTab('patients')"><ion-icon name="people-outline"></ion-icon> Patients</button>
+    <button class="chat-tab" onclick="switchTab('doctors')"><ion-icon name="medical-outline"></ion-icon> Doctors</button>
+  </div>
+
+  <!-- AI Chat Panel -->
+  <div class="chat-panel active" id="tab-ai">
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="quick-chips" id="quickChips"></div>
+    <div class="chat-input-bar">
+      <textarea id="chat-input" rows="1" placeholder="Ask anything about health, doctors, patients…"></textarea>
+      <button id="chat-send" aria-label="Send"><ion-icon name="send"></ion-icon></button>
+    </div>
+    <div class="chat-disclaimer">⚕ For informational purposes only — not medical advice.</div>
+  </div>
+
+  <!-- Patients Panel -->
+  <div class="chat-panel" id="tab-patients">
+    <div class="patients-panel" id="chatPatientsPanel"></div>
+  </div>
+
+  <!-- Doctors Panel -->
+  <div class="chat-panel" id="tab-doctors">
+    <div class="patients-panel" id="chatDoctorsPanel"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════
+   BACKEND SIMULATION (localStorage)
+══════════════════════════════════════ */
+const DB = {
+  get(key) { try { return JSON.parse(localStorage.getItem('doclab_'+key)) || []; } catch { return []; } },
+  set(key, val) { localStorage.setItem('doclab_'+key, JSON.stringify(val)); },
+  push(key, item) { const arr = DB.get(key); arr.push(item); DB.set(key, arr); return item; },
+  update(key, id, changes) {
+    const arr = DB.get(key);
+    const idx = arr.findIndex(x => x.id === id);
+    if (idx !== -1) { arr[idx] = { ...arr[idx], ...changes }; DB.set(key, arr); }
+  },
+  delete(key, id) { const arr = DB.get(key).filter(x => x.id !== id); DB.set(key, arr); },
+  clear(key) { localStorage.removeItem('doclab_'+key); }
+};
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+/* ── Seed data ── */
+function seedData() {
+  if (DB.get('seeded').length === 0) {
+    DB.push('seeded', { done: true });
+    [
+      { id: uid(), name: 'Alice Johnson', email: 'alice@example.com', phone: '+1-555-0101', age: 34, registered: '2024-01-10' },
+      { id: uid(), name: 'Bob Williams', email: 'bob@example.com', phone: '+1-555-0202', age: 28, registered: '2024-02-14' },
+      { id: uid(), name: 'Carol Martinez', email: 'carol@example.com', phone: '+1-555-0303', age: 45, registered: '2024-03-01' },
+      { id: uid(), name: 'David Lee', email: 'david@example.com', phone: '+1-555-0404', age: 52, registered: '2024-03-20' },
+    ].forEach(p => DB.push('patients', p));
+    [
+      { id: uid(), patientId: DB.get('patients')[0].id, patientName: 'Alice Johnson', doctor: 'Dr. Sarah Ahmed', specialty: 'Psychiatry', date: '2024-04-10', time: '10:00', status: 'confirmed', notes: 'Follow-up session' },
+      { id: uid(), patientId: DB.get('patients')[1].id, patientName: 'Bob Williams', doctor: 'Dr. Emily Davis', specialty: 'Gynecology', date: '2024-04-11', time: '14:00', status: 'pending', notes: '' },
+      { id: uid(), patientId: DB.get('patients')[2].id, patientName: 'Carol Martinez', doctor: 'Dr. James Carter', specialty: 'Orthopedics', date: '2024-04-12', time: '09:30', status: 'confirmed', notes: 'Knee pain assessment' },
+    ].forEach(a => DB.push('appointments', a));
+  }
+}
+seedData();
+
+/* ══════════════════════════════════════
+   DATA DEFINITIONS
+══════════════════════════════════════ */
+const DOCTORS = [
+  { id: 1, name: 'Dr. Sarah Ahmed', specialty: 'Psychiatry', exp: 12, rating: 4.9, reviews: 184, initials: 'SA', lang: 'English, Arabic', slots: '10:00, 14:00, 16:00' },
+  { id: 2, name: 'Dr. Emily Davis', specialty: 'Gynecology', exp: 9, rating: 4.8, reviews: 142, initials: 'ED', lang: 'English', slots: '09:00, 11:30, 15:00' },
+  { id: 3, name: 'Dr. Robert Lee', specialty: 'Pulmonology', exp: 15, rating: 4.9, reviews: 207, initials: 'RL', lang: 'English, Korean', slots: '08:30, 13:00, 16:30' },
+  { id: 4, name: 'Dr. James Carter', specialty: 'Orthopedics', exp: 11, rating: 4.7, reviews: 163, initials: 'JC', lang: 'English', slots: '09:30, 11:00, 14:30' },
+  { id: 5, name: 'Dr. Priya Nair', specialty: 'Pediatrics', exp: 8, rating: 4.9, reviews: 219, initials: 'PN', lang: 'English, Hindi', slots: '10:00, 13:30, 15:30' },
+  { id: 6, name: 'Dr. John Doe', specialty: 'General Medicine', exp: 20, rating: 4.6, reviews: 321, initials: 'JD', lang: 'English', slots: '08:00, 10:30, 14:00' },
+  { id: 7, name: 'Dr. Maria Santos', specialty: 'Gynecology', exp: 13, rating: 4.8, reviews: 178, initials: 'MS', lang: 'English, Spanish', slots: '09:00, 12:00, 16:00' },
+  { id: 8, name: 'Dr. Ahmed Hassan', specialty: 'Psychiatry', exp: 7, rating: 4.7, reviews: 98, initials: 'AH', lang: 'English, Arabic', slots: '11:00, 14:30, 17:00' },
+];
+
+const SERVICES = [
+  { icon: 'brain-outline', name: 'Psychiatry', desc: 'Expert mental health care, therapy, and counseling for all ages.' },
+  { icon: 'rose-outline', name: 'Gynecology', desc: "Comprehensive women's health services from routine care to surgery." },
+  { icon: 'lungs-outline', name: 'Pulmonology', desc: 'Advanced lung and respiratory diagnosis and treatment.' },
+  { icon: 'fitness-outline', name: 'Orthopedics', desc: 'Bone, joint, and muscle injury treatment and rehabilitation.' },
+  { icon: 'happy-outline', name: 'Pediatrics', desc: 'Compassionate care for infants, children, and adolescents.' },
+  { icon: 'body-outline', name: 'Osteology', desc: 'Bone density analysis and metabolic bone disorder treatment.' },
+  { icon: 'heart-outline', name: 'Cardiology', desc: 'Heart health monitoring, EKG, and cardiovascular treatments.' },
+  { icon: 'eye-outline', name: 'Ophthalmology', desc: 'Eye exams, vision correction, and ocular surgery.' },
+];
+
+const BLOG_POSTS = [
+  { icon: '🧬', cat: 'Nutrition', date: '15 March 2024', title: 'Could Intermittent Fasting Reduce Cancer Risk?', excerpt: 'New research explores the link between time-restricted eating and reduced cancer markers in women over 40.' },
+  { icon: '🧒', cat: 'Child Health', date: '20 Feb 2024', title: 'Give Children More Autonomy for Better Mental Health', excerpt: 'Psychologists highlight how age-appropriate independence builds resilience and emotional regulation in kids.' },
+  { icon: '🫀', cat: 'Cardiology', date: '1 April 2024', title: 'Understanding Heart Rate Variability and Stress', excerpt: 'HRV is a powerful predictor of autonomic health and stress resilience — here is how to track yours.' },
+  { icon: '😴', cat: 'Sleep Health', date: '28 March 2024', title: 'Why Sleep Quality Matters More Than Quantity', excerpt: 'Sleep architecture — the balance of REM and deep sleep — may matter more than total hours for cognitive recovery.' },
+  { icon: '🏃', cat: 'Fitness', date: '10 March 2024', title: 'The Science Behind Zone 2 Cardio Training', excerpt: 'Zone 2 training improves mitochondrial density and fat metabolism — a longevity-focused protocol.' },
+  { icon: '🫁', cat: 'Pulmonology', date: '5 Jan 2024', title: 'How Binge Eating and Drinking Impact the Liver', excerpt: "Hepatologists explain the short and long-term effects of excess consumption on liver enzymes and function." },
+];
+
+/* ══════════════════════════════════════
+   NAVIGATION (SPA)
+══════════════════════════════════════ */
+let currentPage = 'home';
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll(`[data-page="${page}"]`).forEach(l => l.classList.add('active'));
+  currentPage = page;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (page === 'dashboard') refreshDashboard();
+  if (page === 'doctors') renderDoctors(DOCTORS);
+}
+
+/* ══════════════════════════════════════
+   RENDER FUNCTIONS
+══════════════════════════════════════ */
+function renderServices(containerId) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  c.innerHTML = SERVICES.map(s => `
+    <div class="service-card">
+      <div class="service-icon"><ion-icon name="${s.icon}"></ion-icon></div>
+      <h3 class="service-name">${s.name}</h3>
+      <p class="service-desc">${s.desc}</p>
+      <a class="service-link" onclick="navigate('appointment')">Book now <ion-icon name="arrow-forward-outline"></ion-icon></a>
+    </div>`).join('');
+}
+
+function renderDoctors(list) {
+  const c = document.getElementById('doctorsGrid');
+  if (!c) return;
+  if (list.length === 0) { c.innerHTML = `<p style="color:rgba(255,255,255,0.5);font-size:1.6rem;padding:40px 0">No doctors found.</p>`; return; }
+  c.innerHTML = list.map(d => `
+    <div class="doctor-card">
+      <div class="doctor-card-header">
+        <div class="doc-avatar">${d.initials}</div>
+        <div class="doc-info">
+          <h3>${d.name}</h3>
+          <div class="specialty">${d.specialty}</div>
+          <div class="doc-rating"><span class="stars">★★★★★</span><span>${d.rating} (${d.reviews})</span></div>
+        </div>
+      </div>
+      <div class="doc-details">
+        <div class="doc-detail-row"><ion-icon name="time-outline"></ion-icon>${d.exp} years experience</div>
+        <div class="doc-detail-row"><ion-icon name="language-outline"></ion-icon>${d.lang}</div>
+        <div class="doc-detail-row"><ion-icon name="calendar-outline"></ion-icon>Today: ${d.slots}</div>
+      </div>
+      <button class="doc-action" onclick="navigate('appointment')">Book Appointment</button>
+    </div>`).join('');
+}
+
+function renderBlog(containerId, limit) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  const posts = limit ? BLOG_POSTS.slice(0, limit) : BLOG_POSTS;
+  c.innerHTML = posts.map(p => `
+    <div class="blog-card">
+      <div class="blog-img">
+        <span style="font-size:6rem">${p.icon}</span>
+        <div class="blog-img-overlay"></div>
+        <span class="blog-cat">${p.cat}</span>
+      </div>
+      <div class="blog-body">
+        <div class="blog-date">${p.date}</div>
+        <h3 class="blog-title">${p.title}</h3>
+        <p class="blog-excerpt">${p.excerpt}</p>
+        <a class="blog-read">Read More <ion-icon name="arrow-forward-outline"></ion-icon></a>
+      </div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════
+   DOCTOR FILTERING
+══════════════════════════════════════ */
+let activeFilter = 'all';
+function setFilter(btn, filter) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeFilter = filter;
+  filterDoctors();
+}
+function filterDoctors() {
+  const q = (document.getElementById('doctorSearchInput')?.value || '').toLowerCase();
+  const filtered = DOCTORS.filter(d => {
+    const matchFilter = activeFilter === 'all' || d.specialty === activeFilter;
+    const matchSearch = !q || d.name.toLowerCase().includes(q) || d.specialty.toLowerCase().includes(q);
+    return matchFilter && matchSearch;
+  });
+  renderDoctors(filtered);
+}
+
+/* ══════════════════════════════════════
+   DASHBOARD
+══════════════════════════════════════ */
+function refreshDashboard() {
+  const appointments = DB.get('appointments');
+  const patients = DB.get('patients');
+  const confirmed = appointments.filter(a => a.status === 'confirmed').length;
+  const pending = appointments.filter(a => a.status === 'pending').length;
+
+  document.getElementById('dashStats').innerHTML = `
+    <div class="stat-card"><div class="stat-card-label">Total Appointments</div><div class="stat-card-num">${appointments.length}</div><div class="stat-card-sub">+2 this week</div></div>
+    <div class="stat-card"><div class="stat-card-label">Confirmed</div><div class="stat-card-num">${confirmed}</div><div class="stat-card-sub">↑ Good</div></div>
+    <div class="stat-card"><div class="stat-card-label">Pending</div><div class="stat-card-num">${pending}</div><div class="stat-card-sub">Needs attention</div></div>
+    <div class="stat-card"><div class="stat-card-label">Total Patients</div><div class="stat-card-num">${patients.length}</div><div class="stat-card-sub">Registered</div></div>
+    <div class="stat-card"><div class="stat-card-label">Doctors</div><div class="stat-card-num">${DOCTORS.length}</div><div class="stat-card-sub">Active</div></div>
+  `;
+
+  // Appointments table
+  document.getElementById('apptTableBody').innerHTML = appointments.length === 0
+    ? `<tr><td colspan="6" style="text-align:center;color:var(--slate-300);padding:32px">No appointments yet.</td></tr>`
+    : appointments.map(a => `
+      <tr>
+        <td><strong>${a.patientName}</strong></td>
+        <td>${a.doctor || '—'}</td>
+        <td>${a.specialty}</td>
+        <td>${a.date} at ${a.time}</td>
+        <td><span class="status-badge ${a.status}">${a.status}</span></td>
+        <td>
+          ${a.status === 'pending' ? `<button class="action-btn confirm" onclick="updateAppt('${a.id}','confirmed')">Confirm</button>` : ''}
+          ${a.status !== 'cancelled' ? `<button class="action-btn cancel" onclick="updateAppt('${a.id}','cancelled')">Cancel</button>` : ''}
+          <button class="action-btn delete" onclick="deleteAppt('${a.id}')">Delete</button>
+        </td>
+      </tr>`).join('');
+
+  // Patients table
+  document.getElementById('patientsTableBody').innerHTML = patients.length === 0
+    ? `<tr><td colspan="6" style="text-align:center;color:var(--slate-300);padding:32px">No patients registered.</td></tr>`
+    : patients.map(p => {
+        const apptCount = DB.get('appointments').filter(a => a.patientId === p.id).length;
+        return `<tr>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.email}</td>
+          <td>${p.phone}</td>
+          <td>${p.age || '—'}</td>
+          <td>${p.registered}</td>
+          <td>${apptCount} appointment${apptCount !== 1 ? 's' : ''}</td>
+        </tr>`;
+      }).join('');
+
+  // Update chat panels
+  renderChatPanels();
+}
+
+function updateAppt(id, status) {
+  DB.update('appointments', id, { status });
+  refreshDashboard();
+  showToast(status === 'confirmed' ? 'Appointment confirmed!' : 'Appointment cancelled.', status === 'confirmed' ? 'success' : 'error');
+}
+function deleteAppt(id) {
+  if (!confirm('Delete this appointment?')) return;
+  DB.delete('appointments', id);
+  refreshDashboard();
+  showToast('Appointment deleted.', 'error');
+}
+
+/* ══════════════════════════════════════
+   FORMS
+══════════════════════════════════════ */
+document.getElementById('af-date').min = new Date().toISOString().split('T')[0];
+
+document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const name = document.getElementById('af-name').value.trim();
+  const phone = document.getElementById('af-phone').value.trim();
+  const email = document.getElementById('af-email').value.trim();
+  const specialty = document.getElementById('af-specialty').value;
+  const date = document.getElementById('af-date').value;
+  const time = document.getElementById('af-time').value;
+  const status = document.getElementById('apptStatus');
+
+  if (!name || !phone || !email || !specialty || !date || !time) {
+    status.className = 'form-status error'; status.textContent = '⚠ Please fill all required fields.'; return;
+  }
+
+  // Register/find patient
+  let patients = DB.get('patients');
+  let patient = patients.find(p => p.email === email);
+  if (!patient) {
+    patient = { id: uid(), name, email, phone, age: document.getElementById('af-age').value || null, registered: new Date().toISOString().split('T')[0] };
+    DB.push('patients', patient);
+  }
+
+  // Create appointment
+  DB.push('appointments', {
+    id: uid(),
+    patientId: patient.id,
+    patientName: name,
+    doctor: document.getElementById('af-doctor').value || 'Any Available',
+    specialty, date, time,
+    status: 'pending',
+    notes: document.getElementById('af-notes').value.trim(),
+    createdAt: new Date().toISOString()
+  });
+
+  status.className = 'form-status success';
+  status.textContent = '✓ Appointment requested! We will confirm shortly.';
+  this.reset();
+  showToast('Appointment booked successfully!', 'success');
+});
+
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const name = document.getElementById('cf-name').value.trim();
+  const email = document.getElementById('cf-email').value.trim();
+  const message = document.getElementById('cf-message').value.trim();
+  const status = document.getElementById('contactStatus');
+
+  if (!name || !email || !message) {
+    status.className = 'form-status error'; status.textContent = '⚠ Please fill all required fields.'; return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    status.className = 'form-status error'; status.textContent = '⚠ Please enter a valid email.'; return;
+  }
+  DB.push('messages', { id: uid(), name, email, subject: document.getElementById('cf-subject').value, message, sentAt: new Date().toISOString() });
+  status.className = 'form-status success';
+  status.textContent = '✓ Message sent! We will respond within 24 hours.';
+  this.reset();
+  showToast('Message sent successfully!', 'success');
+});
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+function showToast(msg, type = 'success') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<ion-icon name="${type === 'success' ? 'checkmark-circle-outline' : 'alert-circle-outline'}"></ion-icon>${msg}`;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+/* ══════════════════════════════════════
+   AI CHATBOT
+══════════════════════════════════════ */
+const SYSTEM_PROMPT = `You are Doclab AI, an intelligent medical assistant for Doclab Healthcare Center.
+
+You have access to real data:
+DOCTORS: ${JSON.stringify(DOCTORS.map(d => ({ name: d.name, specialty: d.specialty, exp: d.exp, rating: d.rating, slots: d.slots })))}
+
+Your capabilities:
+1. Answer health and medicine questions clearly and accurately
+2. Help patients find the right doctor for their condition
+3. Provide information about Doclab's services and doctors
+4. Explain medical terms in plain language
+5. Advise on symptoms and when to see a doctor
+6. Provide wellness, diet, and lifestyle guidance
+7. Help with appointment booking guidance
+
+Rules:
+- Be warm, helpful, and professional
+- Keep responses concise (2-4 sentences unless detail is needed)
+- Always recommend professional consultation for serious symptoms
+- Never diagnose or prescribe medications
+- If someone describes a medical emergency, immediately tell them to call 911
+- For doctor recommendations, reference actual Doclab doctors when relevant`;
+
+const CHAT_API_URLS = [
+  'http://localhost:3000/api/chat',
+  'http://localhost:3001/api/chat'
+];
+
+const chatMessages = [];
+let chatOpen = false;
+
+document.getElementById('chat-fab').addEventListener('click', () => {
+  chatOpen = !chatOpen;
+  document.getElementById('chat-window').classList.toggle('open', chatOpen);
+  document.getElementById('chatBadge').style.display = 'none';
+  if (chatOpen && chatMessages.length === 0) {
+    addBotMsg("👋 Hello! I'm **Doclab AI**. I can help you with health questions, find the right doctor, or answer questions about our patients and doctors.\n\nWhat can I help you with today?");
+    renderQuickChips();
+  }
+});
+
+document.getElementById('chat-close').addEventListener('click', () => {
+  chatOpen = false;
+  document.getElementById('chat-window').classList.remove('open');
+});
+
+const CHIPS = ['Find a doctor', 'Book appointment help', 'Headache causes', 'Sleep tips', 'How are my patients?', 'Who is Dr. Sarah Ahmed?'];
+
+function renderQuickChips() {
+  document.getElementById('quickChips').innerHTML = CHIPS.map(c =>
+    `<button class="chip" onclick="sendChat('${c}')">${c}</button>`).join('');
+}
+
+function addBotMsg(text, isTyping = false) {
+  const container = document.getElementById('chatMessages');
+  const row = document.createElement('div');
+  row.className = 'msg-row bot';
+  if (isTyping) row.id = 'typing-row';
+  row.innerHTML = `
+    <div class="msg-icon"><ion-icon name="medkit-outline"></ion-icon></div>
+    ${isTyping ? `<div class="typing-dots"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>`
+    : `<div class="msg-bubble">${text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}</div>`}`;
+  container.appendChild(row);
+  container.scrollTop = container.scrollHeight;
+}
+
+function addUserMsg(text) {
+  const container = document.getElementById('chatMessages');
+  const row = document.createElement('div');
+  row.className = 'msg-row user';
+  row.innerHTML = `<div class="msg-icon"><ion-icon name="person-outline"></ion-icon></div><div class="msg-bubble">${text}</div>`;
+  container.appendChild(row);
+  container.scrollTop = container.scrollHeight;
+}
+
+let sending = false;
+async function sendChat(text) {
+  if (sending) return;
+  text = text || document.getElementById('chat-input').value.trim();
+  if (!text) return;
+
+  document.getElementById('chat-input').value = '';
+  document.getElementById('quickChips').innerHTML = '';
+  addUserMsg(text);
+  chatMessages.push({ role: 'user', content: text });
+
+  sending = true;
+  document.getElementById('chat-send').disabled = true;
+  addBotMsg('', true);
+
+  // Inject live data context
+  const liveContext = `\nLIVE DATABASE:\nAppointments: ${JSON.stringify(DB.get('appointments'))}\nPatients: ${JSON.stringify(DB.get('patients'))}`;
+
+  const body = {
+    system: SYSTEM_PROMPT + liveContext,
+    messages: chatMessages
+  };
+
+  try {
+    let data;
+    let lastError;
+
+    for (const url of CHAT_API_URLS) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        data = await res.json();
+        console.log('API Response from', url, data); // Debug log
+
+        if (!res.ok) {
+          throw new Error(data.error?.message || `API Error ${res.status}`);
+        }
+
+        break;
+      } catch (err) {
+        console.warn(`Chat request failed for ${url}:`, err.message);
+        lastError = err;
+      }
+    }
+
+    if (!data) {
+      throw lastError || new Error('Unable to reach the chat API.');
+    }
+    
+    const reply = data.choices?.[0]?.message?.content || 'Sorry, I could not get a response right now.';
+
+    document.getElementById('typing-row')?.remove();
+    addBotMsg(reply);
+    chatMessages.push({ role: 'assistant', content: reply });
+  } catch(err) {
+    document.getElementById('typing-row')?.remove();
+    console.error('Chat request failed:', err);
+    addBotMsg(`⚠️ ${err.message || 'Connection error. Please try again in a moment.'}`);
+  }
+
+  sending = false;
+  document.getElementById('chat-send').disabled = false;
+}
+
+document.getElementById('chat-send').addEventListener('click', () => sendChat());
+document.getElementById('chat-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+});
+document.getElementById('chat-input').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+});
+
+function switchTab(tab) {
+  document.querySelectorAll('.chat-tab').forEach((t, i) => t.classList.toggle('active', ['ai','patients','doctors'][i] === tab));
+  document.querySelectorAll('.chat-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  if (tab === 'patients' || tab === 'doctors') renderChatPanels();
+}
+
+function renderChatPanels() {
+  // Patients
+  const pp = document.getElementById('chatPatientsPanel');
+  const patients = DB.get('patients');
+  pp.innerHTML = patients.length === 0
+    ? `<p style="padding:24px;text-align:center;color:var(--slate-300)">No patients registered yet.</p>`
+    : patients.map(p => {
+        const appts = DB.get('appointments').filter(a => a.patientId === p.id);
+        return `<div class="patient-item">
+          <div><h4>${p.name}</h4><p>${p.email} · Age ${p.age || '—'}</p></div>
+          <span class="pt-badge status-badge confirmed">${appts.length} appt</span>
+        </div>`;
+      }).join('');
+
+  // Doctors
+  const dp = document.getElementById('chatDoctorsPanel');
+  dp.innerHTML = DOCTORS.map(d => `
+    <div class="patient-item">
+      <div><h4>${d.name}</h4><p>${d.specialty} · ${d.exp} yrs · ★ ${d.rating}</p></div>
+      <span class="pt-badge status-badge confirmed">Active</span>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════
+   SCROLL & HEADER
+══════════════════════════════════════ */
+window.addEventListener('scroll', () => {
+  document.getElementById('siteHeader').classList.toggle('scrolled', window.scrollY > 60);
+  document.querySelectorAll('.reveal').forEach(el => {
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.9) el.classList.add('visible');
+  });
+});
+
+/* ══════════════════════════════════════
+   MOBILE NAV
+══════════════════════════════════════ */
+document.getElementById('mobileToggle').addEventListener('click', () => {
+  document.getElementById('mobileNav').classList.toggle('open');
+  document.body.classList.toggle('no-scroll');
+});
+function closeMobile() {
+  document.getElementById('mobileNav').classList.remove('open');
+  document.body.classList.remove('no-scroll');
+}
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('preloader').classList.add('done');
+  }, 1200);
+
+  renderServices('homeServicesGrid');
+  renderServices('servicesGrid');
+  renderBlog('homeBlogGrid', 3);
+  renderBlog('blogGrid');
+  renderDoctors(DOCTORS);
+});
+</script>
+</body>
+</html>
